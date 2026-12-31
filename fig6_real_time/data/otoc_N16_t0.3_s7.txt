@@ -1,0 +1,8 @@
+# nice -n 19 ./contour --pauli H16 --pobs A=A --pobs B=B --beta 1 --contour otoc.con --set t=0.3 --flip 0.05 --sweeps 40000 --therm 4000 --seed 1160308
+# contour: comps=16 labels=16 beta=1 guide=contour origin=one moves=basis,basislab,swap,pair,sep,reroot,sub,worm seed=1160308
+# columns: name  Re error  Im error  average phase |sum W| / sum |W|
+THERMAL_SIGN 1 3.1e-15
+RESULT otoc 0.960977315 0.231 0.333957802 0.238 phase 0.01775 0.005
+# steps_per_sweep 31  <q> 20.73  changed 0.382  accepted 0.671  thermal share 0.324  cpu_s 19.26  evaluations 473229  us_per_step 15.53
+# flip proposals 62139 accepted 0.368
+# flip cluster draws 68601 clusters 25.29 largest 0.3002 virtual 16 flipped 0.4998 changed 68564 sector_reject 0 skipped 0

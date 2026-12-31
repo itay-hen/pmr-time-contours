@@ -1,0 +1,8 @@
+# nice -n 19 ./contour --pauli H24 --pobs A=A --pobs B=B --beta 1 --contour two.con --set t=0.2 --flip 0.05 --sweeps 20000 --therm 2000 --seed 240205
+# contour: comps=24 labels=24 beta=1 guide=contour origin=one moves=basis,basislab,swap,pair,sep,reroot,sub,worm seed=240205
+# columns: name  Re error  Im error  average phase |sum W| / sum |W|
+THERMAL_SIGN 1 3.1e-15
+RESULT two 0.5727140713 0.00961 -0.01016654733 0.00976 phase 0.253 0.0061
+# steps_per_sweep 39  <q> 15.41  changed 0.355  accepted 0.897  thermal share 0.470  cpu_s 6.67  evaluations 277157  us_per_step 8.55
+# flip proposals 38369 accepted 0.805
+# flip cluster draws 42295 clusters 24.82 largest 0.2771 virtual 24.03 flipped 0.4991 changed 42294 sector_reject 0 skipped 0

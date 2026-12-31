@@ -1,0 +1,9 @@
+time at which the phase falls to 1e-2 (log-linear interpolation; t=0 not measured, "<" below grid, ">" beyond)
+corr 0 N  4  path 0.64 cuts >1 walk >1 rot >1 therm 0.78 thermrot 0.91
+corr 0 N  6  path 0.44 cuts 0.72 walk 0.94 rot >1 therm 0.61 thermrot 0.75
+corr 0 N  8  path 0.34 cuts 0.57 walk 0.77 rot 0.96 therm 0.52 thermrot 0.64
+corr 0 N 10  path 0.28 cuts 0.48 walk 0.66 rot 0.84 therm 0.45 thermrot 0.57
+corr 1 N  4  path 0.34 cuts 0.45 walk 0.78 rot 0.88 therm 0.41 thermrot 0.50
+corr 1 N  6  path <.25 cuts 0.31 walk 0.60 rot 0.69 therm 0.33 thermrot 0.38
+corr 1 N  8  path <.25 cuts <.25 walk 0.50 rot 0.58 therm 0.29 thermrot 0.33
+corr 1 N 10  path <.25 cuts <.25 walk 0.42 rot 0.51 therm 0.26 thermrot 0.30

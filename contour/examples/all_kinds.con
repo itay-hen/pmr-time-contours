@@ -1,0 +1,50 @@
+# every kind of contour in one file; needs observables A and B and the parameters t and W
+contour matsubara3          # <A(tau2) B(tau1) A(0)> in imaginary time
+op A
+leg -0.3*beta
+op B
+leg -0.25*beta
+op A
+leg -0.45*beta
+
+contour kubo                # int_0^beta dtau <A(tau) B(0)>
+factor -1
+op B
+leg -beta int A
+
+contour kubo2_bosonic       # second-order response at Matsubara frequency 2 pi / beta (ordered double integral)
+op B
+leg -beta int A:-2*pi*i/beta A:2*pi*i/beta
+
+contour two_time            # <A(t) B(0)>
+op B
+leg -i*t
+op A
+leg i*t-beta
+
+contour regularized         # Tr[e^{-beta H/2} A(t) e^{-beta H/2} B(0)] / Z
+op B
+leg -i*t-beta/2
+op A
+leg i*t-beta/2
+
+contour otoc                # <A(t) B A(t) B>
+op B
+leg -i*t
+op A
+leg i*t
+op B
+leg -i*t
+op A
+leg i*t-beta
+
+contour driven              # A after a drive exp(-i W s) B acting twice on the forward branch, 0 < s1 < s2 < t
+leg -i*t int B:W B:W
+op A
+leg i*t-beta
+
+contour keldysh             # one insertion on each branch
+leg -i*t int B:W
+op A
+leg i*t int B:-W
+leg -beta

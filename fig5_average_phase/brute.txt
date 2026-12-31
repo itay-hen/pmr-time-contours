@@ -1,0 +1,6 @@
+q<=0  cuts 121.233 walk 121.233 signal 109.160
+q<=2  cuts 328.131 walk 250.058 signal 191.103
+q<=4  cuts 509.608 walk 335.033 signal 222.818
+q<=6  cuts 611.566 walk 374.785 signal 231.212
+q<=8  cuts 650.484 walk 387.992 signal 232.910
+python3 brute.py  2.58s user 0.08s system 64% cpu 4.110 total

@@ -1,0 +1,6 @@
+# <A(t) B(0)> = Tr[e^{-beta H} e^{itH} A e^{-itH} B] / Z ; the backward leg is joined to the thermal leg
+contour two_time
+op B
+leg -i*t
+op A
+leg i*t-beta
