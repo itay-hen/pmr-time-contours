@@ -1,0 +1,17 @@
+# nice -n 19 ./upmr --spec specs/L24_G3.0700.spec --beta 12 --flip-hb --timed --therm 300 --sweeps 20000 --bins 20 --seed 481700501 --multi Z_flip:Z_flip:Z_flip:Z_flip --multi-freq 8 --multi-file prod/cr_L24_G3.0700_r00.multi --multi Z_flip:Z_flip:X_cut:X_cut
+# upmr: comps=576 labels=576 diag_strings=1152 templates=0 observables=2 hermitian_failures=0 unreachable_obs_terms=0
+# beta=12 seed=481700501 moves=basis,basislab,swap,pair,sep,reroot,sub,worm mu=1 worm_kappa=0.001736
+# timed mode: E = (1/beta) int E_diag dtau - q/beta; <A> = (1/beta) int A dtau;
+# chi[A,B](n) = (1/beta) Re[A(w_n) conj B(w_n)], A(w) = int_0^beta A(tau) e^{i w tau} dtau, w_n = 2 pi n/beta;
+# n = 0 is int_0^beta <A(tau) B> dtau. No disconnected part is subtracted.
+# X_cut = sum of X_i over spins with a cut label; Z_flip = sum of Z_i over two-level spins;
+# chi_improved uses cluster lengths; it is given only if H has no pinned hops and no term odd under flipping all Z.
+RESULT E                            -1876.2962 0.173
+RESULT q                            19234.4629 4.82
+RESULT Hdiag                        -273.4242917 0.32
+RESULT X_cut                        522.1081135 0.131
+RESULT chi[X_cut,X_cut]             3271294.638 1.64e+03
+RESULT chi[Z_flip,Z_flip]           59045.56219 1.81e+03
+RESULT chi_improved[Z_flip,Z_flip]  58698.16008 1.6e+03
+# flip cluster draws 20300 clusters 2.651e+04 largest 0.09602 virtual 2.122e+04 flipped 0.5005 changed 20300 sector_reject 0 skipped 0
+# timed sweeps 20000 improved_draws 20000 ms_per_sweep 46.0071 cpu_ms_per_sweep 38.7300 tau_int_E 1.49 tau_int_chi[Z_flip,Z_flip] 5.80 q_max 19948
