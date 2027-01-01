@@ -167,11 +167,38 @@ struct ContourSum {
         }
         return u[q] == 0.0 ? cplx(0.0) : k.factor * u[q] * std::exp(lf);
     }
+    // Sum over all cuts of the MODULUS of each term (origin at node 0): the weight of a walk if the cuts were sampled
+    // instead of summed. Every leg is applied to one unit source per node, which gives all divided differences
+    // e^{C[E_i..E_j]}; the cost is therefore quadratic in q. Legs with integrated operators are not supported.
+    double cuts_abs(const Contour& k, double ref) {
+        const int q = s.q(); double T = 0; for (auto& e : k.el) if (e.leg) T += std::abs(e.C);
+        const double r = T > 0 ? std::max(1, q) / T : 1.0; std::vector<double> a(q + 1, 0.0), b(q + 1); a[0] = 1.0; double lf = -ref - q * std::log(r);
+        std::vector<cplx> col((size_t)(q + 1) * (q + 1)); std::vector<double> lg(q + 1);
+        for (auto& e : k.el) {
+            std::fill(b.begin(), b.end(), 0.0);
+            if (e.leg) {
+                if (!e.ins.empty()) die("--cut-moduli: legs with integrated operators are not supported");
+                double L = -1e300;
+                for (int i = 0; i <= q; i++) { if (a[i] == 0) { lg[i] = -1e300; continue; } u.assign(q + 1, 0.0); u[i] = 1.0; lg[i] = leg(e, 0, q, r).real(); std::copy(u.begin(), u.begin() + q + 1, col.begin() + (size_t)i * (q + 1)); L = std::max(L, lg[i]); }
+                for (int i = 0; i <= q; i++) { if (a[i] == 0) continue; const double f = a[i] * std::exp(lg[i] - L); const cplx* c = &col[(size_t)i * (q + 1)]; for (int j = i; j <= q; j++) b[j] += f * std::abs(c[j]); }
+                lf += L;
+            } else {
+                const int o = slot[e.op];
+                for (int j = 0; j <= q; j++) b[j] += std::abs(dg[o][j]) * a[j];
+                for (auto& J : jp[o]) { if (J.from + J.len > q) continue; double c = std::abs(J.c); for (int n = 0; n < J.len; n++) c *= r; b[J.from + J.len] += c * a[J.from]; }
+            }
+            double x = 0; for (double v : b) x = std::max(x, v); if (x == 0) return 0.0;
+            for (int j = 0; j <= q; j++) a[j] = b[j] / x; lf += std::log(x);
+        }
+        return std::abs(k.factor) * a[q] * std::exp(lf);
+    }
+    bool moduli = false; std::vector<double> xa;               // xa_k: sum over cuts of moduli, in the units of x_k
     // x_k = (sum over cuts) / |e^{-beta[E_0..E_q]}| for every contour, for the closed walk now held by the sampler
     void evaluate(std::vector<cplx>& x) {
         const int q = s.q(); const double ref = s.logG + q * s.lbeta; evals++;
         E.resize(2 * q + 1); for (int j = 0; j <= q; j++) { E[j] = s.En[j]; if (j) E[j + q] = s.En[j]; }
         operators(); x.resize(K.size()); const int no = origin_sum ? std::max(1, q) : 1;
         for (size_t k = 0; k < K.size(); k++) { cplx a = 0; for (int o = 0; o < no; o++) a += cuts(K[k], o, ref); x[k] = a / (double)no; }
+        if (moduli) { xa.resize(K.size()); for (size_t k = 0; k < K.size(); k++) xa[k] = cuts_abs(K[k], ref); }
     }
 };

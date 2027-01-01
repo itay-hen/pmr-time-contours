@@ -1,0 +1,9 @@
+chi[M,M] 32.7273(0.0684) exact 32.7929  -0.96 sigma
+chi[X,X] 88.5179(0.0821) exact 88.4248  +1.13 sigma
+E -29.4186(0.0049) exact -29.4125  -1.24 sigma
+L 3 beta 1.5 sweeps 60000 seeds 12 time per run: walk 25s timed 7s []
+  chi[M,M]  walk 32.6636(0.0873) timed 32.6788(0.0931) difference -0.12 sigma exact 32.7929: walk -1.48, timed -1.23 sigma
+  chi[X,X]  walk 88.6801(0.1082) timed 88.6097(0.1364) difference 0.40 sigma exact 88.4248: walk +2.36, timed +1.36 sigma
+  E         walk -29.4360(0.0097) timed -29.4202(0.0105) difference -1.11 sigma exact -29.4125: walk -2.42, timed -0.73 sigma
+
+[exited with code 0]

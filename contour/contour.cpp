@@ -16,7 +16,8 @@ static void usage() {
     printf("usage: contour (--spec FILE | --pauli H.txt [--pobs NAME=FILE ...]) --beta B --contour FILE [options]\n"
            "  --set NAME=VALUE         parameter used in the contour file (repeatable)\n"
            "  --scan NAME=V1,V2,...    evaluate every contour at each value\n"
-           "  --guide contour|thermal  sampling weight (default contour)\n"
+           "  --guide contour|thermal|cuts  sampling weight (default contour); cuts: moduli of the single terms, summed over cuts\n"
+           "  --cut-moduli             also measure the sum over cuts of the moduli of the single terms (quadratic cost in q)\n"
            "  --origin one|sum         open the trace at one node, or average over all q cyclic positions (default one)\n"
            "  --inner K                thermal updates per contour test (default 1)\n"
            "  --flip P                 with probability P the proposal is one spin-flip cluster draw (default 0: off)\n"
@@ -58,15 +59,16 @@ int main(int argc, char** argv) {
     const std::string cf = arg("--contour", ""), sc = arg("--scan", ""); if (cf.empty()) die("--contour FILE is required");
     if (sc.empty()) X.K = load_contours(cf, var, "", fo);
     else { auto kv = split(sc, '='); if (kv.size() != 2) die("--scan NAME=V1,V2,..."); for (auto& v : split(kv[1], ',')) { var[kv[0]] = std::stod(v); for (auto& k : load_contours(cf, var, "@" + kv[0] + "=" + v, fo)) X.K.push_back(k); } }
-    { std::string o = arg("--origin", "one"), g = arg("--guide", "contour"); if ((o != "one" && o != "sum") || (g != "contour" && g != "thermal")) die("--origin one|sum, --guide contour|thermal"); X.origin_sum = o == "sum"; }
-    const bool guide = arg("--guide", "contour") == "contour"; X.setup(); const int NK = X.K.size(); std::vector<cplx> x;
+    { std::string o = arg("--origin", "one"), g = arg("--guide", "contour"); if ((o != "one" && o != "sum") || (g != "contour" && g != "thermal" && g != "cuts")) die("--origin one|sum, --guide contour|thermal|cuts"); X.origin_sum = o == "sum"; }
+    const bool gcuts = arg("--guide", "contour") == "cuts"; X.moduli = gcuts || has("--cut-moduli"); if (X.moduli && X.origin_sum) die("--cut-moduli and --guide cuts need --origin one");
+    const bool guide = arg("--guide", "contour") != "thermal"; X.setup(); const int NK = X.K.size(); std::vector<cplx> x;
 
     // ---- exact enumeration
     if (has("--enumerate")) {
-        const int L = (int)argd("--enumerate", 8); std::vector<cplx> tot(NK, 0.0); std::vector<double> ab(NK, 0.0); cplx Z = 0; long n = 0;
+        const int L = (int)argd("--enumerate", 8); std::vector<cplx> tot(NK, 0.0); std::vector<double> ab(NK, 0.0), ac(NK, 0.0); cplx Z = 0; long n = 0;
         std::vector<int> z(m.nc, 0), w;
         auto visit = [&](const std::vector<int>& r) { S.root = r; S.word = w; S.full_rebuild(); X.evaluate(x); double a = std::exp(S.logAmp + S.logG + S.q() * S.lbeta); n++;
-            Z += a * S.phAmp * (S.q() & 1 ? -1.0 : 1.0); for (int k = 0; k < NK; k++) { tot[k] += a * S.phAmp * x[k]; ab[k] += a * std::abs(x[k]); } };
+            Z += a * S.phAmp * (S.q() & 1 ? -1.0 : 1.0); for (int k = 0; k < NK; k++) { tot[k] += a * S.phAmp * x[k]; ab[k] += a * std::abs(x[k]); if (X.moduli) ac[k] += a * X.xa[k]; } };
         std::function<void(const std::vector<int>&, const std::vector<int>&)> dfs = [&](const std::vector<int>& r, const std::vector<int>& c) {
             if (c == r) visit(r);
             if ((int)w.size() == L) return;
@@ -74,6 +76,7 @@ int main(int argc, char** argv) {
         std::function<void(int)> gen = [&](int c) { if (c == m.nc) { if (m.same_sector(&z[0])) { auto r = z; dfs(r, r); } return; } for (int v = 0; v < m.comps[c].nval(); v++) { z[c] = v; gen(c + 1); } };
         gen(0); printf("# enumeration: %ld closed walks, at most %d hops\nEXACT Z %.12g\n", n, L, Z.real());
         for (int k = 0; k < NK; k++) printf("EXACT %s %.12g %.12g phase %.6g\n", X.K[k].name.c_str(), (tot[k] / Z).real(), (tot[k] / Z).imag(), std::abs(tot[k]) / ab[k]);
+        if (X.moduli) for (int k = 0; k < NK; k++) printf("EXACT_MODULI %s %.12g %.12g\n", X.K[k].name.c_str(), ab[k] / Z.real(), ac[k] / Z.real());
         return 0;
     }
 
@@ -92,35 +95,35 @@ int main(int argc, char** argv) {
             f = std::max(0.02, std::min(0.98, f)); S.lmu = std::max(std::log(1e-15), std::min(std::log(1e6), S.lmu + std::log(f / (1 - f)) / std::sqrt(1.0 + 0.02 * nup++))); S.mu = std::exp(S.lmu); S.refresh_kernel(); nc_w = ns_w = tr_w = 0; } }
     }
     while (!S.closed) S.step();
-    S.refresh_kernel(); X.evaluate(x); std::vector<double> lmu(NK, 0.0); std::vector<int> r0; std::vector<int> w0; std::vector<cplx> x0; long tried = 0, acc = 0, moved = 0;
-    for (int k = 0; k < NK; k++) lmu[k] = -std::log(std::abs(x[k]) + 1.0);
-    auto XX = [&](const std::vector<cplx>& y) { double a = 1; if (guide) for (int k = 0; k < NK; k++) a += std::exp(lmu[k]) * std::abs(y[k]); return a; };
+    S.refresh_kernel(); X.evaluate(x); std::vector<double> lmu(NK, 0.0); std::vector<int> r0; std::vector<int> w0; std::vector<cplx> x0; std::vector<double> xa0; long tried = 0, acc = 0, moved = 0;
+    for (int k = 0; k < NK; k++) lmu[k] = -std::log((gcuts ? X.xa[k] : std::abs(x[k])) + 1.0);
+    auto XX = [&](const std::vector<cplx>& y) { double a = 1; if (guide) for (int k = 0; k < NK; k++) a += std::exp(lmu[k]) * (gcuts ? X.xa[k] : std::abs(y[k])); return a; };
     double cur = XX(x);
     auto update = [&]() {
-        r0 = S.root; w0 = S.word; x0 = x;
+        r0 = S.root; w0 = S.word; x0 = x; xa0 = X.xa;
         const bool fl = flip && S.U() < pflip;
         if (fl) { flip->run(1); S.full_rebuild(); ftried++; }
         else for (int n = 0; n < inner; n++) do S.step(); while (!S.closed);
         tried++; if (S.root == r0 && S.word == w0) return;
         X.evaluate(x); const double nw = XX(x); moved++;
-        if (nw >= cur || S.U() * cur < nw) { cur = nw; acc++; facc += fl; } else { S.root = r0; S.word = w0; S.full_rebuild(); x = x0; }
+        if (nw >= cur || S.U() * cur < nw) { cur = nw; acc++; facc += fl; } else { S.root = r0; S.word = w0; S.full_rebuild(); x = x0; X.xa = xa0; }
     };
     std::vector<double> fk(NK); double f0;
     if (guide) for (int it = 0; it < 40; it++) {               // tune mu so that every contour and the thermal weight share the run
         f0 = 0; std::fill(fk.begin(), fk.end(), 0.0); const long n = std::max(5L, therm / 40);
-        for (long sw = 0; sw < n; sw++) { for (long k = S.q() + m.nc + 1; k > 0; k--) { update(); f0 += 1 / cur; for (int j = 0; j < NK; j++) fk[j] += std::exp(lmu[j]) * std::abs(x[j]) / cur; } S.refresh_kernel(); }
+        for (long sw = 0; sw < n; sw++) { for (long k = S.q() + m.nc + 1; k > 0; k--) { update(); f0 += 1 / cur; for (int j = 0; j < NK; j++) fk[j] += std::exp(lmu[j]) * (gcuts ? X.xa[j] : std::abs(x[j])) / cur; } S.refresh_kernel(); }
         for (int j = 0; j < NK; j++) lmu[j] += std::max(-3.0, std::min(3.0, std::log((f0 + 1e-6) / (fk[j] + 1e-6)))) / (1 + 0.1 * it);
         cur = XX(x); if (it >= 20) qs = (it == 20 ? 0 : qs) + S.q();
     }
     ftried = facc = 0;
     const long steps = std::lround(guide ? qs / 20 : 2 * qs / therm) + m.nc + 1, per = prod / nb;
     // columns: 0-1 thermal phase, 2 1/X, then re, im, abs of every contour
-    const int NC = 3 + 3 * NK; std::vector<std::vector<double>> bin(nb, std::vector<double>(NC, 0.0)); double qav = 0; tried = acc = moved = 0; const long ev0 = X.evals;
+    const int NC = 3 + 5 * NK; /* then NK columns: sums over cuts of moduli; NK columns: squared moduli */ std::vector<std::vector<double>> bin(nb, std::vector<double>(NC, 0.0)); double qav = 0; tried = acc = moved = 0; const long ev0 = X.evals;
     std::clock_t c0 = std::clock();
     for (int b = 0; b < nb; b++) for (long sw = 0; sw < per; sw++) {
         for (long k = 0; k < steps; k++) {
             update(); auto& B = bin[b]; const double v = 1 / cur; const cplx p = S.phAmp * ((S.q() & 1) ? -v : v); B[0] += p.real(); B[1] += p.imag(); B[2] += v; qav += S.q();
-            for (int j = 0; j < NK; j++) { cplx y = S.phAmp * x[j] * v; B[3 + 3 * j] += y.real(); B[4 + 3 * j] += y.imag(); B[5 + 3 * j] += std::abs(x[j]) * v; }
+            for (int j = 0; j < NK; j++) { cplx y = S.phAmp * x[j] * v; B[3 + 3 * j] += y.real(); B[4 + 3 * j] += y.imag(); B[5 + 3 * j] += std::abs(x[j]) * v; if (X.moduli) B[3 + 3 * NK + j] += X.xa[j] * v; B[3 + 4 * NK + j] += std::norm(x[j]) * v; }
         }
         S.refresh_kernel();
     }
@@ -129,13 +132,20 @@ int main(int argc, char** argv) {
     auto jack = [&](const std::function<double(const std::vector<double>&)>& f) { double e = f(tot), a = 0, v = 0; std::vector<double> j(nb), y(NC);
         for (int b = 0; b < nb; b++) { for (int i = 0; i < NC; i++) y[i] = tot[i] - bin[b][i]; j[b] = f(y); a += j[b] / nb; } for (double z : j) v += (z - a) * (z - a);
         return std::make_pair(e, std::sqrt(v * (nb - 1) / nb) * bin_error_factor(j.data(), nb)); };
-    printf("# contour: comps=%d labels=%zu beta=%g guide=%s origin=%s moves=%s seed=%s\n", m.nc, m.labels.size(), beta, guide ? "contour" : "thermal", X.origin_sum ? "sum" : "one", ml.c_str(), arg("--seed", "1").c_str());
+    printf("# contour: comps=%d labels=%zu beta=%g guide=%s origin=%s moves=%s seed=%s\n", m.nc, m.labels.size(), beta, gcuts ? "cuts" : guide ? "contour" : "thermal", X.origin_sum ? "sum" : "one", ml.c_str(), arg("--seed", "1").c_str());
     printf("# columns: name  Re error  Im error  average phase |sum W| / sum |W|\n");
     { auto a = jack([](const std::vector<double>& y) { return y[0] / y[2]; }); printf("THERMAL_SIGN %.8g %.2g\n", a.first, a.second); }
     for (int k = 0; k < NK; k++) {
         const int i = 3 + 3 * k; auto a = jack([i](const std::vector<double>& y) { return y[i] / y[0]; }), b = jack([i](const std::vector<double>& y) { return y[i + 1] / y[0]; }), p = jack([i](const std::vector<double>& y) { return std::hypot(y[i], y[i + 1]) / y[i + 2]; });
         printf("RESULT %s %.10g %.3g %.10g %.3g phase %.4g %.2g\n", X.K[k].name.c_str(), a.first, a.second, b.first, b.second, p.first, p.second);
     }
+    // sums of moduli in units of Z: of the sums over cuts (one term per walk), and of the single terms (one per walk and cuts)
+    for (int k = 0; k < NK; k++) { const int i = 5 + 3 * k, c = 3 + 3 * NK + k; auto a = jack([i](const std::vector<double>& y) { return y[i] / y[0]; });
+        printf("MODULI %s %.8g %.2g", X.K[k].name.c_str(), a.first, a.second);
+        if (X.moduli) { auto b = jack([c](const std::vector<double>& y) { return y[c] / y[0]; }); printf(" %.8g %.2g", b.first, b.second); }
+        printf("\n"); }
+    // second moment of the estimator under thermal sampling, <|x|^2>; its root sets the noise of --guide thermal
+    for (int k = 0; k < NK; k++) { const int i = 3 + 4 * NK + k; auto a = jack([i](const std::vector<double>& y) { return y[i] / y[0]; }); printf("SECOND_MOMENT %s %.8g %.2g\n", X.K[k].name.c_str(), a.first, a.second); }
     printf("# steps_per_sweep %ld  <q> %.2f  changed %.3f  accepted %.3f  thermal share %.3f  cpu_s %.2f  evaluations %ld  us_per_step %.2f\n", steps, qav / tried, (double)moved / tried, (double)acc / std::max(1L, moved), tot[2] / tried, cpu, X.evals - ev0, 1e6 * cpu / tried);
     if (flip) { printf("# flip proposals %ld accepted %.3f\n", ftried, (double)facc / std::max(1L, ftried)); flip->report(); }
     return 0;

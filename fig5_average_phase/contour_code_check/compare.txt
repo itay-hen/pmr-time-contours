@@ -1,0 +1,8 @@
+two  t=0.25  reference: walk 3.920e-01 cuts 9.819e-02 | contour code, two seeds: walk 3.901e-01(2%) cuts 9.950e-02(3%); walk 3.799e-01(3%) cuts 9.216e-02(4%);
+two  t=0.50  reference: walk 7.094e-02 cuts 8.073e-03 | contour code, two seeds: walk 7.547e-02(9%) cuts 8.652e-03(10%); walk 6.976e-02(11%) cuts 7.550e-03(11%);
+two  t=0.75  reference: walk 3.415e-03 cuts 3.333e-04 | contour code, two seeds: walk 4.210e-03(20%) cuts 3.834e-04(20%); walk 3.515e-03(17%) cuts 3.140e-04(18%);
+two  t=1.00  reference: walk 8.280e-05 cuts 7.639e-06 | contour code, two seeds: walk 1.201e-04(32%) cuts 1.015e-05(29%); walk 8.797e-05(24%) cuts 7.504e-06(25%);
+otoc t=0.25  reference: walk 5.781e-01 cuts 2.781e-03 | contour code, two seeds: walk 5.650e-01(11%) cuts 2.328e-03(28%); walk 5.563e-01(7%) cuts 1.873e-03(24%);
+otoc t=0.50  reference: walk 1.409e-03 cuts 1.331e-06 | contour code, two seeds: walk 2.072e-04(118%) cuts 9.871e-08(113%); walk 7.747e-04(43%) cuts 4.030e-07(63%);
+otoc t=0.75  reference: walk 3.781e-07 cuts 2.749e-10 | contour code, two seeds: walk 1.476e-08(124%) cuts 9.334e-12(115%); walk 1.396e-06(49%) cuts 2.752e-10(79%);
+otoc t=1.00  reference: walk 4.316e-11 cuts 2.812e-14 | contour code, two seeds: walk 1.312e-12(124%) cuts 8.724e-16(118%); walk 5.979e-09(55%) cuts 5.416e-13(87%);
