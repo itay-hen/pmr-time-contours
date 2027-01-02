@@ -30,9 +30,12 @@ for G,L in (('4.0000',12),('3.5000',16),('3.3000',24),('3.2000',32),('3.1000',64
     def fn(x,e=1):
         c=C(x[e]);c2=c[i2]/V;c4=c[i4]/V;xt=np.sqrt(c2[0]/c2[1]-1)/w1;g=-c4[i0]/(c2[0]**2*xt);Vx=c4/np.prod(c2[abs(Q)],axis=1)
         return np.concatenate([[c2[0],c4[i0],xt,g],c4/c4[i0],Vx/Vx[i0]])
-    m,e=jack(r['x'],fn);g=m[3]/xi2;eg=abs(g)*np.hypot(e[3]/m[3],exi2/xi2);xt=m[2];q=4+len(Q)
+    m,e=jack(r['x'],fn);xt=m[2];q=4+len(Q)
+    # g4 from a joint jackknife over the bins of both files, which stem from the same sweeps
+    nb=len(S);assert nb==len(r['x']);mx=r['x'].mean(0);ms=S.mean(0);gf=lambda x,s:fn(x)[3]/((s[0]/s[1]-1)/k2)
+    jk=np.array([gf((nb*mx-r['x'][i])/(nb-1),(nb*ms-S[i])/(nb-1)) for i in range(nb)]);g=gf(mx,ms);eg=np.sqrt((nb-1)*((jk-jk.mean())**2).sum()/nb);eq=abs(g)*np.hypot(e[3]/m[3],exi2/xi2)
     pw,ew=jack(r['x'],lambda x:fn(x,0)[3])
-    print('G %s L %d beta %g sweeps %d  chi2 %.5g(%.1g) chi4 %.5g(%.2g) xi_x %.4f(%.4f) xi_t %.4f(%.4f) L/xi_x %.1f beta/xi_t %.1f  g4 %.2f(%.2f)  [walk estimator g4 %.2f(%.2f)]'%(G,L,b,len(r['x'])*r['per'],m[0],e[0],m[1],e[1],xi2**.5,exi2/2/xi2**.5,xt,e[2],L/xi2**.5,b/xt,g,eg,pw/xi2,ew/xi2))
+    print('G %s L %d beta %g sweeps %d  chi2 %.5g(%.1g) chi4 %.5g(%.2g) xi_x %.4f(%.4f) xi_t %.4f(%.4f) L/xi_x %.1f beta/xi_t %.1f  g4 %.2f(%.2f)  [errors in quadrature %.2f; walk estimator g4 %.2f(%.2f)]'%(G,L,b,len(r['x'])*r['per'],m[0],e[0],m[1],e[1],xi2**.5,exi2/2/xi2**.5,xt,e[2],L/xi2**.5,b/xt,g,eg,eq,pw/xi2,ew/xi2))
     nl['dis'].append(dict(G=float(G),L=L,b=b,sweeps=len(r['x'])*r['per'],xi_x=xi2**.5,exi_x=exi2/2/xi2**.5,xi_t=xt,g4=g,eg4=eg,Q=Q.tolist(),R=m[4:q].tolist(),eR=e[4:q].tolist(),V=m[q:].tolist(),eV=e[q:].tolist()))
 print('# critical region beta=L/2: R=<MMMM>_c/<M(0)^2>^2 (cluster estimator); mixed: average of walk and cluster estimators')
 for L in (8,12,16,24,32,48,64):

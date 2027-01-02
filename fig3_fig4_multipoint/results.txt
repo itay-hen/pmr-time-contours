@@ -1,9 +1,9 @@
 # disordered side: g4=-chi4/(chi2^2 xi_x^2 xi_t), second-moment lengths; 3D Ising 23.6(2) (Kim 2000)
-G 4.0000 L 12 beta 6 sweeps 120000  chi2 1.5496(0.001) chi4 -40.035(1.1) xi_x 1.2667(0.0088) xi_t 0.3174(0.0003) L/xi_x 9.5 beta/xi_t 18.9  g4 32.74(0.99)  [walk estimator g4 18.37(23.86)]
-G 3.5000 L 16 beta 8 sweeps 300000  chi2 3.7948(0.003) chi4 -900.67(21) xi_x 1.9941(0.0079) xi_t 0.5380(0.0004) L/xi_x 8.0 beta/xi_t 14.9  g4 29.24(0.72)  [walk estimator g4 41.84(8.15)]
-G 3.3000 L 24 beta 12 sweeps 240000  chi2 7.7017(0.007) chi4 -9962.1(3.8e+02) xi_x 2.8394(0.0123) xi_t 0.7969(0.0007) L/xi_x 8.5 beta/xi_t 15.1  g4 26.14(1.04)  [walk estimator g4 20.71(10.29)]
-G 3.2000 L 32 beta 16 sweeps 210000  chi2 14.184(0.02) chi4 -92353(3.5e+03) xi_x 3.9341(0.0193) xi_t 1.1064(0.0012) L/xi_x 8.1 beta/xi_t 14.5  g4 26.81(1.08)  [walk estimator g4 29.11(10.15)]
-G 3.1000 L 64 beta 32 sweeps 12500  chi2 50.325(0.2) chi4 -5.7048e+06(1.5e+06) xi_x 7.4840(0.1450) xi_t 2.1537(0.0103) L/xi_x 8.6 beta/xi_t 14.9  g4 18.67(4.98)  [walk estimator g4 -13.09(67.59)]
+G 4.0000 L 12 beta 6 sweeps 120000  chi2 1.5496(0.001) chi4 -40.035(1.1) xi_x 1.2667(0.0088) xi_t 0.3174(0.0003) L/xi_x 9.5 beta/xi_t 18.9  g4 32.74(0.97)  [errors in quadrature 0.99; walk estimator g4 18.37(23.86)]
+G 3.5000 L 16 beta 8 sweeps 300000  chi2 3.7948(0.003) chi4 -900.67(21) xi_x 1.9941(0.0079) xi_t 0.5380(0.0004) L/xi_x 8.0 beta/xi_t 14.9  g4 29.24(0.73)  [errors in quadrature 0.72; walk estimator g4 41.84(8.15)]
+G 3.3000 L 24 beta 12 sweeps 240000  chi2 7.7017(0.007) chi4 -9962.1(3.8e+02) xi_x 2.8394(0.0123) xi_t 0.7969(0.0007) L/xi_x 8.5 beta/xi_t 15.1  g4 26.14(1.07)  [errors in quadrature 1.04; walk estimator g4 20.71(10.29)]
+G 3.2000 L 32 beta 16 sweeps 210000  chi2 14.184(0.02) chi4 -92353(3.5e+03) xi_x 3.9341(0.0193) xi_t 1.1064(0.0012) L/xi_x 8.1 beta/xi_t 14.5  g4 26.81(1.10)  [errors in quadrature 1.08; walk estimator g4 29.11(10.15)]
+G 3.1000 L 64 beta 32 sweeps 12500  chi2 50.325(0.2) chi4 -5.7048e+06(1.5e+06) xi_x 7.4840(0.1450) xi_t 2.1537(0.0103) L/xi_x 8.6 beta/xi_t 14.9  g4 18.67(5.08)  [errors in quadrature 4.98; walk estimator g4 -13.09(67.59)]
 # critical region beta=L/2: R=<MMMM>_c/<M(0)^2>^2 (cluster estimator); mixed: average of walk and cluster estimators
 L  8 G 3.0000 sweeps 40000 chi2 35.6594(0.41) U -1.54366(0.00802) third-harm -2.271e-04(1.8e-05) (1,1,-1,-1) 2.974e-03(8.9e-05) | walk-cluster z 0.0 0.0, err ratio 1.2 2.2
    mixed: walk-cluster rms z 1.11 1.08 max 4.0

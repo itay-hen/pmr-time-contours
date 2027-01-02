@@ -38,4 +38,9 @@ for r in CM:
     if len(p)<5: continue
     g=np.array([x['G'] for x in p])-GC;y=np.log([x['c2'] for x in p]);e=np.array([x['ec2']/x['c2'] for x in p]);A=np.vander(g/.05,4,increasing=True)/e[:,None];V=np.linalg.inv(A.T@A);b=V@A.T@(y/e)
     s=r['L']**(1/NU);j=ix(r['T'],(0,0,0),2);print('   L %d correlator %.2f(%.2f)  derivative %.2f(%.2f)  z %.1f  chi2 %.1f/%d'%(r['L'],r['R3'][j]*s,r['e3'][j]*s,b[1]/.05,V[1,1]**.5/.05,(r['R3'][j]*s-b[1]/.05)/np.hypot(r['e3'][j]*s,V[1,1]**.5/.05),((A@b-y/e)**2).sum(),len(p)-4))
+print('# the same check from the two neighboring fields only: [ln<M0^2>(3.055)-ln<M0^2>(3.035)]/0.02, midpoint 3.045')
+for r in CM:
+    p={x['G']:x for x in N['cr'] if x['L']==r['L'] and x['G'] in (3.035,3.055)}
+    if len(p)<2: continue
+    a,b=p[3.035],p[3.055];s=r['L']**(1/NU);j=ix(r['T'],(0,0,0),2);print('   L %d correlator %.2f(%.2f)  slope %.2f(%.2f)'%(r['L'],r['R3'][j]*s,r['e3'][j]*s,(np.log(b['c2'])-np.log(a['c2']))/.02,np.hypot(a['ec2']/a['c2'],b['ec2']/b['c2'])/.02))
 z3=np.array([r['z3'] for r in M]);z4=np.array([r['z4'] for r in M]);print('# two estimators (walk, cluster) of the mixed correlators: %d data sets, rms z: three-point %.2f, four-point %.2f, both %.2f, largest single %.1f'%(len(M),(z3**2).mean()**.5,(z4**2).mean()**.5,((z3**2+z4**2)/2).mean()**.5,max(r['zmax'] for r in M)))

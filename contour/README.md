@@ -54,7 +54,7 @@ regularized, out-of-time-order, driven and Keldysh contours. Averages are not co
 On a closed walk with energies E_0, ..., E_q, a leg between nodes i and j contributes the divided difference
 e^{C[E_i, ..., E_j]}. Diagonal operators contribute their values where legs meet; off-diagonal operators replace Hamiltonian
 hops, as in upmr-qmc; an operator integrated along a leg extends the node list of that leg. All ways of cutting the walk into
-legs are summed with their signs by carrying one number per node through the contour, at a cost linear in q.
+legs are summed with their signs by carrying one number per node through the contour, with storage linear in q and a cost quadratic in q (the number of Taylor steps per leg grows with q).
 
 `--guide contour` (default) samples walks with
 

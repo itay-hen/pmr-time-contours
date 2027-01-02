@@ -6,7 +6,7 @@
 // node j contributes the divided difference e^{C[E_i..E_j]}, a diagonal operator its value at the node where two legs
 // meet, and an off-diagonal operator replaces a "tail" of Hamiltonian hops, exactly as in the static estimators of upmr
 // (ObsGroup in model.hpp). The sum over all cuts is done by carrying one number per node through the contour, so its cost
-// is linear in q. Operators integrated along a leg extend the node list of that leg (frequencies shift its nodes).
+// is quadratic in q (storage linear). Operators integrated along a leg extend the node list of that leg (frequencies shift its nodes).
 //
 // One leg maps u_i to sum_i u_i r^{j-i} e^{C[E_i..E_j]}. This is the Taylor state of I. Hen, "Divided Differences",
 // Prop. 9.9 (upmr/ddstate.hpp), with complex C and a source u_j added at every node:

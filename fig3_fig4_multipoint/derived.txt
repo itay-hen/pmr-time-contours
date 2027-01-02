@@ -42,15 +42,15 @@
   L 64 G 3.0550 -1.140e-02(2.0e-03) z -5.8
   L 64 G 3.0700 -1.944e-02(2.7e-03) z -7.1
 # g4 and its extrapolation g4 = g* + a xi_x^-0.82968
-  G 4.0 L 12 sweeps 120000 xi_x 1.267(0.009) xi_t 0.3174 g4 32.74(0.99)
-  G 3.5 L 16 sweeps 300000 xi_x 1.994(0.008) xi_t 0.5380 g4 29.24(0.72)
-  G 3.3 L 24 sweeps 240000 xi_x 2.839(0.012) xi_t 0.7969 g4 26.14(1.04)
-  G 3.2 L 32 sweeps 210000 xi_x 3.934(0.019) xi_t 1.1064 g4 26.81(1.08)
-  G 3.1 L 64 sweeps 12500 xi_x 7.484(0.145) xi_t 2.1537 g4 18.67(4.98)
-  all 5        g* 21.3(1.5) a 13.9(2.7) chi2 3.0 dof 3
-  without 3.1  g* 21.6(1.6) a 13.3(2.7) chi2 1.8 dof 2
-  without 4.0  g* 21.4(2.4) a 13.6(4.9) chi2 3.0 dof 2
-  3.5-3.2      g* 22.2(2.5) a 12.1(5.1) chi2 1.8 dof 1
+  G 4.0 L 12 sweeps 120000 xi_x 1.267(0.009) xi_t 0.3174 g4 32.74(0.97)
+  G 3.5 L 16 sweeps 300000 xi_x 1.994(0.008) xi_t 0.5380 g4 29.24(0.73)
+  G 3.3 L 24 sweeps 240000 xi_x 2.839(0.012) xi_t 0.7969 g4 26.14(1.07)
+  G 3.2 L 32 sweeps 210000 xi_x 3.934(0.019) xi_t 1.1064 g4 26.81(1.10)
+  G 3.1 L 64 sweeps 12500 xi_x 7.484(0.145) xi_t 2.1537 g4 18.67(5.08)
+  all 5        g* 21.3(1.5) a 13.9(2.7) chi2 2.9 dof 3
+  without 3.1  g* 21.7(1.6) a 13.3(2.7) chi2 1.8 dof 2
+  without 4.0  g* 21.4(2.4) a 13.6(5.0) chi2 2.9 dof 2
+  3.5-3.2      g* 22.2(2.5) a 12.0(5.2) chi2 1.7 dof 1
 # vertex V(0,0,n,-n)/V(0) against w_n xi_t
   G 4.0 0.33:0.982(0.025) 0.66:1.029(0.026) 1.00:1.107(0.029) 1.33:1.187(0.032) 1.66:1.306(0.034) 1.99:1.424(0.041) 2.33:1.576(0.046) 2.66:1.735(0.055)
   G 3.5 0.42:0.995(0.021) 0.85:1.048(0.023) 1.27:1.136(0.027) 1.69:1.259(0.032) 2.11:1.363(0.034) 2.54:1.498(0.040) 2.96:1.713(0.045) 3.38:1.827(0.048)
@@ -86,4 +86,12 @@
    L 24 correlator -36.38(0.36)  derivative -35.16(0.32)  z -2.6  chi2 0.8/2
    L 32 correlator -56.84(0.62)  derivative -51.57(0.26)  z -7.9  chi2 10.1/2
    L 48 correlator -109.56(1.21)  derivative -78.45(0.47)  z -24.0  chi2 192.3/2
+# the same check from the two neighboring fields only: [ln<M0^2>(3.055)-ln<M0^2>(3.035)]/0.02, midpoint 3.045
+   L 8 correlator -6.31(0.04)  slope -6.81(0.56)
+   L 12 correlator -12.08(0.07)  slope -11.68(0.97)
+   L 16 correlator -19.01(0.12)  slope -18.13(0.97)
+   L 24 correlator -36.38(0.36)  slope -35.88(1.42)
+   L 32 correlator -56.84(0.62)  slope -54.16(1.45)
+   L 48 correlator -109.56(1.21)  slope -96.43(1.79)
+   L 64 correlator -178.80(3.14)  slope -133.11(1.59)
 # two estimators (walk, cluster) of the mixed correlators: 47 data sets, rms z: three-point 1.02, four-point 1.04, both 1.03, largest single 5.2
